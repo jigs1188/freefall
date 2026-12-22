@@ -34,6 +34,7 @@ class FreefallWsClient(
     @Volatile private var ws: WebSocket? = null
     private var frameJob: ScheduledFuture<*>? = null
     @Volatile private var latestElements: JSONArray = JSONArray()
+    @Volatile private var currentTaskId: String? = null
 
     private fun nowSec(): Double = (System.nanoTime() - startedNs) / 1_000_000_000.0
 
@@ -195,10 +196,16 @@ class FreefallWsClient(
                 sendFrame(socket)
             }
             "task.updated" -> {
+                val taskId = data.optString("task_id")
                 val state = data.optString("state")
-                if (state == "done" || state == "stopped") {
+                if (currentTaskId == null) {
+                    currentTaskId = taskId
+                }
+                if ((state == "done" || state == "stopped") && taskId == currentTaskId) {
                     onLog("Task $state")
                     stop()
+                } else if (state != "done" && state != "stopped") {
+                    currentTaskId = taskId
                 }
             }
         }
