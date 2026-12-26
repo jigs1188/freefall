@@ -18,11 +18,16 @@ set /p "MODE_CHOICE=Pick mode [1-4, Enter for 1]: "
 if "%MODE_CHOICE%"=="2" goto pick_target
 if "%MODE_CHOICE%"=="3" goto pick_drive
 if "%MODE_CHOICE%"=="4" set "MODE_FLAGS=--mode guide"
+goto done
 
 :pick_target
 set "TARGET_APP="
 set /p "TARGET_APP=Target app executable name (e.g. notepad): "
-if defined TARGET_APP set "MODE_FLAGS=--mode background --private %TARGET_APP%"
+if defined TARGET_APP (
+  set "MODE_FLAGS=--mode background --private %TARGET_APP%"
+) else (
+  echo No target app entered. Staying in dry-run mode.
+)
 goto done
 
 :pick_drive
