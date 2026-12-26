@@ -1,4 +1,4 @@
-"""The client's OS, from `platform` in session.create: macos, windows, linux.
+"""The client's OS, from `platform` in session.create: macos, windows, linux, android.
 
 It decides which keyboard the planner writes for (ctrl shortcuts on Windows
 and Linux, where `cmd` is the Windows or Super key), which key combos the
@@ -12,6 +12,8 @@ import sys
 
 PLATFORMS = ("macos", "windows", "linux", "android")
 PLATFORM_NAMES = {"macos": "macOS", "windows": "Windows", "linux": "Linux", "android": "Android"}
+# How messages printed on this machine name it.
+THIS_COMPUTER = "this Mac" if sys.platform == "darwin" else "this computer"
 
 
 def local_platform() -> str:

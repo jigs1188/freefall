@@ -66,6 +66,7 @@ class FreefallWsClient(
         frameJob?.cancel(true)
         ws?.close(1000, "stopped")
         ws = null
+        currentTaskId = null
     }
 
     private fun sendEnvelope(socket: WebSocket, type: String, data: JSONObject) {
@@ -198,14 +199,14 @@ class FreefallWsClient(
             "task.updated" -> {
                 val taskId = data.optString("task_id")
                 val state = data.optString("state")
-                if (currentTaskId == null) {
-                    currentTaskId = taskId
+                if (state == "active" || (currentTaskId == null && state !in setOf("done", "stopped"))) {
+                    if (taskId.isNotEmpty()) {
+                        currentTaskId = taskId
+                    }
                 }
-                if ((state == "done" || state == "stopped") && taskId == currentTaskId) {
+                if ((state == "done" || state == "stopped") && (currentTaskId == null || taskId == currentTaskId)) {
                     onLog("Task $state")
                     stop()
-                } else if (state != "done" && state != "stopped") {
-                    currentTaskId = taskId
                 }
             }
         }
